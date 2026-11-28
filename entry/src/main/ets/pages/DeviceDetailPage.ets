@@ -54,10 +54,23 @@ struct DeviceDetailPage {
     if (!this.device) {
       return
     }
-    // 写回设备状态
+    // 写回设备状态：按设备类型分别处理开关与模式
     this.device.value = this.tempValue
-    this.device.power = this.acSwitch
-    this.device.mode = this.acMode
+    switch (this.device.type) {
+      case DeviceType.AC:
+        this.device.power = this.acSwitch
+        this.device.mode = this.acMode
+        break
+      case DeviceType.SOCKET:
+        this.device.power = this.tempValue === 1
+        break
+      case DeviceType.LIGHT:
+      case DeviceType.FAN:
+        this.device.power = this.tempValue > 0
+        break
+      default:
+        break
+    }
     // 手动操作后写入短暂时锁定期，期间自动规则不覆盖
     this.device.manualLockTs = Date.now() + 30 * 1000
     DeviceService.saveDevice(this.device)

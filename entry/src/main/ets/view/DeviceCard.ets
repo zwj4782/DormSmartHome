@@ -20,7 +20,7 @@ export struct DeviceCard {
   getStatusText(device: Device): string {
     switch (device.type) {
       case DeviceType.LIGHT:
-        return device.power ? `亮度 ${device.value}%` : '已关闭'
+        return device.value > 0 ? `亮度 ${device.value}%` : '已关闭'
       case DeviceType.AC:
         return device.power ? `${device.mode} · ${device.value}℃` : '已关闭'
       case DeviceType.FAN:
