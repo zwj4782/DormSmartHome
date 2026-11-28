@@ -64,6 +64,37 @@ export default function localUnitTest() {
       expect(result.applied.length).assertEqual(0);
     });
 
+    // 边界用例：规则要求持续高温30秒，首次命中仅记录时间戳；间隔不足30秒再次评估仍不执行
+    it('boundary_durationNotEnough_notApplied', 0, () => {
+      const engine = new RuleEngine();
+      const devices = makeDevices();
+      const durRule = new Rule('r4', '持续高温开空调', '连续30秒高温才开启空调',
+        { metric: 'temperature', op: 'gt', threshold: 28, durationSec: 30 },
+        [{ deviceId: '2', command: 'on' }]);
+
+      const first = engine.evaluate(new EnvState(31, 65, 180, 21), devices, [durRule]);
+      expect(first.matched.length).assertEqual(0);
+      expect(first.applied.length).assertEqual(0);
+
+      // 两次评估间隔仅毫秒级，未达到30秒持续时长，仍不执行
+      const second = engine.evaluate(new EnvState(31, 65, 180, 21), devices, [durRule]);
+      expect(second.matched.length).assertEqual(0);
+      expect(second.applied.length).assertEqual(0);
+    });
+
+    // 异常用例：threshold 传入 NaN，比较结果为 false，规则不命中，不抛异常
+    it('exception_nanThreshold_notMatched', 0, () => {
+      const engine = new RuleEngine();
+      const nanRule = new Rule('r5', '非法阈值规则', 'threshold 为 NaN 的规则',
+        { metric: 'temperature', op: 'gt', threshold: NaN, durationSec: 0 },
+        [{ deviceId: '2', command: 'on' }]);
+
+      const result = engine.evaluate(new EnvState(30, 60, 800, 14), makeDevices(), [nanRule]);
+
+      expect(result.matched.length).assertEqual(0);
+      expect(result.applied.length).assertEqual(0);
+    });
+
     // 异常用例：规则列表为空，evaluate 返回空结果，不抛异常
     it('exception_emptyRuleList_returnEmpty', 0, () => {
       const engine = new RuleEngine();
