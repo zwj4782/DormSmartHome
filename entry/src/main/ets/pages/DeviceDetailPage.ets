@@ -1,0 +1,141 @@
+import router from '@ohos.router'
+import { Device, DeviceType } from '../model/Device'
+import { DeviceService } from '../service/DeviceService'
+import { LogService } from '../service/LogService'
+
+interface RouteParams {
+  deviceId: string
+}
+
+@Entry
+@Component
+struct DeviceDetailPage {
+  @State device: Device | null = null
+  @State tempValue: number = 0
+  @State acSwitch: boolean = true
+  @State acMode: string = "制冷"
+
+  aboutToAppear() {
+    const params = router.getParams() as RouteParams
+    if (!params?.deviceId) {
+      return
+    }
+    const res = DeviceService.getDeviceById(params.deviceId)
+    if (res) {
+      this.device = res
+      this.tempValue = res.value
+    }
+  }
+
+  saveAndBack() {
+    if (!this.device) return
+    this.device.value = this.tempValue
+    let tip = ""
+    switch (this.device.type) {
+      case DeviceType.LIGHT:
+        tip = `宿舍灯，亮度：${this.tempValue}`
+        break
+      case DeviceType.AC:
+        tip = `空调，状态：${this.acSwitch ? "开启" : "关闭"}，模式：${this.acMode}，温度：${this.tempValue}℃`
+        break
+      case DeviceType.FAN:
+        tip = `风扇，档位：${this.tempValue}`
+        break
+      case DeviceType.SOCKET:
+        tip = `插座，状态：${this.tempValue === 1 ? "开启" : "关闭"}`
+        break
+      case DeviceType.CURTAIN:
+        tip = `窗帘，开合度：${this.tempValue}%`
+        break
+      case DeviceType.HUMIDIFIER:
+        tip = `加湿器，目标湿度：${this.tempValue}%`
+        break
+      default:
+        tip = `${this.device.name}，数值：${this.tempValue}`
+    }
+    LogService.addLog(`手动控制：${tip}`)
+    router.back()
+  }
+
+  build() {
+    Column({ space: 30 }) {
+      if (this.device) {
+        Text(this.device.name)
+          .fontSize(30)
+          .fontWeight(FontWeight.Bold)
+        Divider()
+
+        if (this.device.type === DeviceType.LIGHT) {
+          Text(`亮度：${this.tempValue}`)
+            .fontSize(20)
+          Slider({ min: 0, max: 100, value: this.tempValue })
+            .onChange((val: number) => { this.tempValue = val })
+        } else if (this.device.type === DeviceType.AC) {
+          Row() {
+            Text("空调开关")
+              .fontSize(18)
+            Toggle({ type: ToggleType.Switch, isOn: this.acSwitch })
+              .onChange((isOn: boolean) => {
+                this.acSwitch = isOn
+              })
+          }
+          .width('85%')
+          .justifyContent(FlexAlign.SpaceBetween)
+
+          Row() {
+            Button("制冷")
+              .width('30%')
+              .backgroundColor(this.acMode === "制冷" ? "#4096ff" : "#cccccc")
+              .onClick(() => this.acMode = "制冷")
+            Button("制热")
+              .width('30%')
+              .backgroundColor(this.acMode === "制热" ? "#ff4d4f" : "#cccccc")
+              .onClick(() => this.acMode = "制热")
+            Button("送风")
+              .width('30%')
+              .backgroundColor(this.acMode === "送风" ? "#52c41a" : "#cccccc")
+              .onClick(() => this.acMode = "送风")
+          }
+
+          Text(`设定温度：${this.tempValue} ℃`)
+            .fontSize(20)
+          Slider({ min: 16, max: 30, value: this.tempValue })
+            .onChange((val: number) => { this.tempValue = val })
+        } else if (this.device.type === DeviceType.FAN) {
+          Text(`风扇档位：${this.tempValue}`)
+            .fontSize(20)
+          Slider({ min: 0, max: 3, value: this.tempValue, step: 1 })
+            .onChange((val: number) => { this.tempValue = val })
+        } else if (this.device.type === DeviceType.SOCKET) {
+          Toggle({ type: ToggleType.Switch, isOn: this.tempValue === 1 })
+            .onChange((isOn: boolean) => {
+              this.tempValue = isOn ? 1 : 0
+            })
+        } else if (this.device.type === DeviceType.CURTAIN) {
+          Text(`窗帘开合度：${this.tempValue}%`)
+            .fontSize(20)
+          Slider({ min: 0, max: 100, value: this.tempValue })
+            .onChange((val: number) => { this.tempValue = val })
+        } else if (this.device.type === DeviceType.HUMIDIFIER) {
+          Text(`目标湿度：${this.tempValue}%`)
+            .fontSize(20)
+          Slider({ min: 20, max: 80, value: this.tempValue })
+            .onChange((val: number) => { this.tempValue = val })
+        }
+
+        Button("保存设置")
+          .width('80%')
+          .onClick(() => this.saveAndBack())
+        Button("直接返回")
+          .width('80%')
+          .backgroundColor('#888888')
+          .onClick(() => router.back())
+      } else {
+        Text("设备加载失败")
+      }
+    }
+    .width('100%')
+    .height('100%')
+    .padding(24)
+  }
+}
