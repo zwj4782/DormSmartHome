@@ -1,9 +1,9 @@
-import { Device, DeviceType } from '../model/Device';
+import { Device, DeviceType } from '../model/Device'
 
 @Component
 export struct DeviceCard {
   @ObjectLink device: Device
-  cardClick: (id:string) => void = () => {}
+  cardClick: (id: string) => void = () => {}
 
   getDeviceEmoji(type: DeviceType): string {
     switch (type) {
@@ -17,19 +17,40 @@ export struct DeviceCard {
     }
   }
 
+  getStatusText(device: Device): string {
+    switch (device.type) {
+      case DeviceType.LIGHT:
+        return device.power ? `亮度 ${device.value}%` : '已关闭'
+      case DeviceType.AC:
+        return device.power ? `${device.mode} · ${device.value}℃` : '已关闭'
+      case DeviceType.FAN:
+        return device.value > 0 ? `档位 ${device.value}` : '已关闭'
+      case DeviceType.SOCKET:
+        return device.power ? '开启' : '关闭'
+      case DeviceType.CURTAIN:
+        return `开合度 ${device.value}%`
+      case DeviceType.HUMIDIFIER:
+        return `目标湿度 ${device.value}%`
+      default:
+        return `当前值：${device.value}`
+    }
+  }
+
   build() {
     Row() {
       Text(this.getDeviceEmoji(this.device.type))
-        .fontSize(60)
+        .fontSize(50)
         .margin({ right: 20 })
       Column() {
         Text(this.device.name)
-          .fontSize(24)
+          .fontSize(22)
           .fontWeight(FontWeight.Bold)
-        Text(`当前值：${this.device.value}`)
+        Text(this.getStatusText(this.device))
           .fontSize(16)
           .fontColor('#666666')
       }
+      .alignItems(HorizontalAlign.Start)
+      .layoutWeight(1)
     }
     .width('90%')
     .padding(20)

@@ -1,19 +1,33 @@
 import { Rule } from '../model/Rule'
 
-@ComponentV2
+@Component
 export struct RuleCard {
-  @Require @Param rule: Rule
+  @ObjectLink rule: Rule
+  onToggle: (id: string, enabled: boolean) => void = () => {}
+
   build() {
-    Column() {
-      Text(this.rule.name)
-        .fontSize(18)
-      Text(this.rule.desc)
-        .fontSize(14)
+    Row() {
+      Column() {
+        Text(this.rule.name)
+          .fontSize(18)
+          .fontWeight(FontWeight.Bold)
+        Text(this.rule.desc)
+          .fontSize(14)
+          .fontColor('#666666')
+          .margin({ top: 4 })
+      }
+      .alignItems(HorizontalAlign.Start)
+      .layoutWeight(1)
+
+      Toggle({ type: ToggleType.Switch, isOn: this.rule.enabled })
+        .onChange((isOn: boolean) => {
+          this.onToggle(this.rule.id, isOn)
+        })
     }
     .width('90%')
-    .padding(12)
-    .margin({ bottom: 8 })
-    .borderRadius(8)
-    .border({ width: 1, color: '#ccc' })
+    .padding(16)
+    .margin({ bottom: 10 })
+    .borderRadius(12)
+    .backgroundColor('#ffffff')
   }
 }
