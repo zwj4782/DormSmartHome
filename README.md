@@ -33,3 +33,6 @@ git clone https://github.com/zwj4782/DormSmartHome.git
 ```
 2. 用 DevEco Studio 打开项目根目录，等待依赖同步完成
 3. 启动模拟器或连接真机，点击运行即可
+
+## 🎬 演示录屏
+完整操作演示录屏：[video/demo.mp4](video/demo.mp4)
