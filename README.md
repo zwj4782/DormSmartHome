@@ -20,8 +20,8 @@
 - API 12
 
 ## 📸 运行截图
-> 截图放到screenshot文件夹，替换下面图片路径
-![首页截图](screenshot/index.png)
+![首页截图（环境与设备）](screenshot/index.png)
+![首页截图（完整设备列表）](screenshot/index2.png)
 ![空调控制页](screenshot/ac.png)
 ![日志页面](screenshot/log.png)
 ![自动控制页面](screenshot/auto.png)
@@ -29,4 +29,7 @@
 ## ▶️ 运行方式
 1. 克隆仓库
 ```bash
-git clone https://github.com/你的用户名/DormSmartHome.git
+git clone https://github.com/zwj4782/DormSmartHome.git
+```
+2. 用 DevEco Studio 打开项目根目录，等待依赖同步完成
+3. 启动模拟器或连接真机，点击运行即可
