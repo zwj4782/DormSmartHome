@@ -12,17 +12,20 @@ export interface RuleAction {
   value?: number;
 }
 
+@Observed
 export class Rule {
   id: string;
   name: string;
+  desc: string;
   enabled: boolean = true;
   priority: number = 1;
   condition: RuleCondition;
   actions: RuleAction[];
 
-  constructor(id: string, name: string, condition: RuleCondition, actions: RuleAction[]) {
+  constructor(id: string, name: string, desc: string, condition: RuleCondition, actions: RuleAction[]) {
     this.id = id;
     this.name = name;
+    this.desc = desc;
     this.condition = condition;
     this.actions = actions;
   }
